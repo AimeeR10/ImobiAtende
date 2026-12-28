@@ -1,0 +1,26 @@
+IMOBIATENDE — PACOTE COMERCIAL (NETLIFY + SUPABASE)
+
+IMPORTANTE: pacote inicial para operação com ativação manual, não um serviço de cobrança automática. Não foi validado em sua conta Supabase. Faça testes antes de receber clientes reais. WhatsApp abre conversa; não há bot automático nem API de mensagens nesta versão. Não há cobrança recorrente automática. Para cartão use um link de pagamento de um provedor contratado. Não solicite dados de cartão no site.
+
+1. SUPABASE
+Projeto NOVO: SQL Editor > New query: execute 01-base.sql e depois 02-configuracao.sql, uma vez cada, nessa ordem.
+Projeto do pacote anterior: faça backup; se as tabelas e funções do pacote anterior já existem, execute SOMENTE 02-configuracao.sql, uma vez. Se der erro, pare e confira o esquema antes de prosseguir. Não execute novamente a migração sem revisar. Contas existentes ficam pendentes de ativação.
+
+2. CONFIGURAÇÃO
+Em public/config.js informe a Project URL e a publishable key (ou anon key) do seu projeto. Nunca use service_role ou secret no navegador. Se já configurou no pacote anterior, copie esses dois valores para cá.
+Em public/comercial.js informe seu WhatsApp comercial com 55 + DDD + número, chave Pix comercial e link HTTPS de pagamento por cartão (opcionais). Não use dados de cartão ou tokens secretos. Esses dados são públicos no site.
+
+3. NETLIFY
+Extraia o ZIP. Publique a pasta public no Netlify (deploy manual). Não publique os arquivos SQL. Em Supabase > Authentication > URL Configuration, configure Site URL com o endereço HTTPS do site. Confira as configurações de confirmação de e-mail e o envio de e-mails do Supabase. Use o endereço publicado para testar.
+
+4. CADASTRO E ATIVAÇÃO
+O cliente acessa a página inicial > Acessar painel > Criar conta. Confirma o e-mail se solicitado. A conta fica pendente até você confirmar o pagamento de R$ 150. No SQL Editor do Supabase, consulte public.agencies e copie o id da imobiliária. Somente o administrador deve executar o SQL abaixo, substituindo o UUID:
+update public.agencies set subscription_until = now() + interval '1 month' where id = 'UUID_DA_IMOBILIARIA';
+Para renovar antes do vencimento: use greatest(coalesce(subscription_until,now()),now()) + interval '1 month' no lugar de now() + interval '1 month'. Para suspender: update public.agencies set subscription_until=null where id='UUID_DA_IMOBILIARIA';
+Não há painel administrativo de cobrança nem confirmação automática de pagamento. Pix e dinheiro são confirmados manualmente; cartão usa link externo. A assinatura não é renovada automaticamente. Registre pagamentos e comprovantes fora do sistema.
+
+5. USO
+Após ativação, a imobiliária cadastra imóveis com uma foto pública, clientes e simulações. Em Meu painel há link do catálogo público. O catálogo permite captação de interessados e contato pelo WhatsApp. Imóveis marcados como não publicados não aparecem no catálogo; fotos enviadas ao bucket são públicas, mesmo de imóveis não publicados. Não envie documentos ou imagens privadas. A exclusão de um imóvel não apaga automaticamente a foto do armazenamento.
+
+6. TESTES ANTES DE VENDER
+Crie duas contas e ative ambas. Confira que cada conta só lê seus próprios registros, que um usuário pendente não acessa os dados e que o catálogo público não expõe clientes. Teste também expiração, confirmação de e-mail e envio de imagens. O sistema usa RLS; não compartilhe chaves secretas. Antes de uso comercial, faça revisão de segurança, configure proteção contra spam/abuso no formulário público, backups, política de privacidade e consentimento conforme LGPD. O cadastro público de leads ainda não tem CAPTCHA nem limitação de requisições. Integração automática com WhatsApp Business API, IA conversacional e cobrança recorrente exigem serviços externos e configuração adicional.

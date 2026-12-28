@@ -1,0 +1,19 @@
+IMOBIATENDE — BOT AUTOMÁTICO
+
+1. Mantenha a URL e a chave PUBLICÁVEL do Supabase em public/config.js e os dados comerciais em public/comercial.js. O pagamento de R$150/mês continua manual. Nunca coloque chaves secretas em public/.
+2. No Supabase SQL Editor execute 03-bot-whatsapp.sql uma vez após 01 e 02 (se já executou 01/02, não repita). Para projeto novo execute 01, 02, 03 nesta ordem. Faça backup antes de alterações.
+3. Publique a RAIZ do projeto no Netlify via repositório Git (ou deploy com suporte a funções). netlify.toml define public como pasta publicada e netlify/functions como funções. Arrastar só public NÃO publica o webhook. Para testar somente o chat web, publicar public basta.
+4. O bot web aparece no link público da imobiliária (painel > Meu painel > link público). É um fluxo por regras, não IA generativa. Registra a intenção e mostra imóveis publicados compatíveis por cidade, finalidade e orçamento. O painel registra a captação concluída; não grava cada mensagem do chat web. O botão WhatsApp abre a conversa com o corretor.
+5. Para WhatsApp AUTOMÁTICO é necessária conta Meta WhatsApp Business Platform/Cloud API, número habilitado, app Meta e webhook. Pode haver custos e exigências da Meta. O número comum do WhatsApp não funciona sozinho. Cada número deve ser autorizado no app. A configuração abaixo é feita pelo administrador da plataforma.
+6. No Netlify, em Environment variables, configure (valores reais; não publique em arquivos):
+ SUPABASE_URL = https://SEU-PROJETO.supabase.co
+ SUPABASE_SERVICE_ROLE_KEY = chave service_role do Supabase (segredo de servidor)
+ META_APP_SECRET = App Secret do app Meta (segredo)
+ META_ACCESS_TOKEN = token de acesso autorizado da Cloud API (segredo)
+ META_VERIFY_TOKEN = um texto aleatório forte escolhido por você
+ META_GRAPH_VERSION = versão Graph API suportada no seu app (ex.: v23.0, confira no painel Meta)
+ WHATSAPP_AGENCIES = JSON como {"123456789012345":"UUID-DA-IMOBILIARIA"}
+ A chave do JSON é o Phone Number ID da Meta, não o número de telefone. O UUID é o id da agência na tabela agencies. Use um mapeamento por número. O token precisa ter acesso a todos os números mapeados. Não compartilhe esses segredos.
+7. No painel Meta, configure o webhook de WhatsApp para https://SEU-SITE.netlify.app/.netlify/functions/whatsapp ; use o mesmo META_VERIFY_TOKEN e assine o campo messages. Configure permissões e modo de produção conforme a Meta. Faça novo deploy se necessário. Teste com um número autorizado e assinatura ativa. O bot responde mensagens de texto recebidas dentro da janela de atendimento permitida pela Meta. Não envia mensagens proativas nem templates. Para iniciar nova conversa, envie 'reiniciar'. Para cancelar, envie 'cancelar'.
+8. As conversas WhatsApp mantêm estado e última mensagem processada em imobi_bot_sessions; o histórico comercial registra a captação concluída, não todas as mensagens. A sessão contém dados pessoais: defina política de retenção e privacidade e apague sessões antigas pelo administrador. Não exponha essa tabela publicamente. O webhook é um protótipo: antes de produção implemente fila, idempotência robusta, monitoramento, limites contra abuso, consentimento e revisão de privacidade. Mensagens simultâneas ou reentregas podem duplicar registros. Não há integração com IA generativa.
+9. Teste com duas imobiliárias e confirme isolamento e assinatura. Configure pagamento manual e libere a assinatura pelo administrador no Supabase conforme LEIA-ME.txt. O bot não realiza cobranças.
